@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#21142f"><title>À TOI DE JOUER !</title>
+<style>
+:root{--bg:#21142f;--card:#342346;--pink:#ff5e91;--yellow:#ffd166;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#21142f,#44244b);color:var(--white);font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+header{padding:18px 16px;text-align:center}h1{font-size:clamp(2rem,8vw,3.2rem);line-height:1;margin:8px 0;color:var(--yellow);text-shadow:3px 3px #8e315f}header p{margin:8px 0;color:#eadcf4}
+main{max-width:760px;margin:auto;padding:8px 16px 40px}.card{background:var(--card);border:1px solid #67466f;border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 12px 30px #130b1b66}
+h2{margin:0 0 14px;color:var(--yellow)}label{display:block;margin:12px 0 5px;color:#eadcf4}input,select,button{font:inherit;border-radius:13px;border:0;padding:13px;width:100%}input,select{background:#fff;color:#24152f}
+button{background:var(--pink);color:#fff;font-weight:800;margin:7px 0;cursor:pointer;box-shadow:0 4px 0 #a83262}button.secondary{background:#72528a;box-shadow:0 4px 0 #49335b}button.gold{background:var(--yellow);color:#30203a;box-shadow:0 4px 0 #ba8c35}button:disabled{opacity:.45}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big{font-size:clamp(1.35rem,5vw,2rem);font-weight:850;text-align:center;margin:20px 0}.emotion{text-align:center;color:var(--yellow);font-size:1.35rem;font-weight:900;text-transform:uppercase}
+.muted{color:#d8c8e1;font-size:.92rem}.hidden{display:none!important}.pill{display:inline-block;background:#523761;padding:6px 11px;border-radius:99px;margin:3px}
+video{width:100%;border-radius:16px;background:#100b15;max-height:52vh}#preview{transform:scaleX(-1)}.status{text-align:center;color:var(--yellow);font-weight:800;min-height:25px}
+.listitem{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #62486d;padding:10px 0;align-items:center}.listitem button{width:auto;min-width:100px;margin:0;padding:9px}
+small{color:#d8c8e1}.danger{background:#a83c51;box-shadow:0 4px 0 #6e2635}
+footer{text-align:center;color:#cbb9d5;padding:20px;font-size:.8rem}
+</style></head>
+<body>
+<header><h1>À TOI DE JOUER !</h1><p>Le jeu où il faut garder son sérieux… ou pas !</p></header>
+<main>
+<section id="setup" class="card">
+<h2>🎉 Préparez votre soirée</h2>
+<p class="muted">4 couples • 10 manches • les mêmes défis pour tout le monde.</p>
+<div id="coupleFields"></div>
+<button class="gold" id="startBtn">LANCER LA PARTIE</button>
+<p class="muted">Conseil : utilisez un seul iPad/iPhone et faites-le passer entre les joueurs.</p>
+</section>
+<section id="game" class="hidden">
+<div class="card">
+<div class="row"><span class="pill" id="roundLabel">Manche 1/10</span><span class="pill" id="turnLabel">Couple 1</span></div>
+<div class="big" id="phrase"></div><div class="emotion" id="emotion"></div>
+<p class="muted" id="instruction"></p>
+<div class="status" id="status"></div>
+<video id="preview" autoplay muted playsinline></video>
+<div class="row"><button id="recordBtn">🎥 ENREGISTRER</button><button id="stopBtn" class="danger" disabled>STOP</button></div>
+<div id="playbackWrap" class="hidden"><video id="playback" controls playsinline></video><button id="saveBtn" class="gold">⬇️ Enregistrer / partager la vidéo</button></div>
+<button id="nextBtn" class="secondary" disabled>PRESTATION SUIVANTE</button>
+</div>
+<div class="card"><h2>📋 Déroulement</h2><p class="muted" id="progress"></p><button class="secondary" id="galleryBtn">Ouvrir la galerie</button></div>
+</section>
+<section id="gallery" class="card hidden"><h2>🎬 Galerie des prestations</h2><div id="clips"></div><button class="secondary" id="backGame">Retour au jeu</button></section>
+<section id="voting" class="card hidden"><h2>🏆 Votez pour les meilleures prestations</h2><p class="muted">Après les 10 manches, choisissez la prestation la plus drôle de chaque manche. Un vote = un point.</p><div id="voteArea"></div><button id="finishVotes" class="gold">VOIR LE CLASSEMENT</button></section>
+<section id="results" class="card hidden"><h2>🏆 Classement final</h2><div id="leaderboard"></div><button id="bestOf" class="gold">🌟 LE BEST OF</button><button id="restart" class="secondary">Nouvelle partie</button></section>
+</main><footer>Les vidéos restent dans le stockage de ce navigateur sur cet appareil. Pensez à les exporter pour les conserver ailleurs.</footer>
+<script>
+const phrases=[
+"Tu t’es épilé la touffe ?","J’ai retrouvé ton string dans le frigo.","Chéri, j’ai mangé ton dernier Kinder.","Ta mère vient passer trois semaines à la maison.","J’ai dit à tes collègues que tu faisais du karaoké sous la douche.","Le chien a encore volé ton soutien-gorge.","J’ai vendu ta collection de chaussettes dépareillées.","Tu ronfles comme un tracteur en colère.","J’ai mis du dentifrice dans tes cheveux.","Ton ex vient dîner ce soir, surprise !",
+"J’ai appelé ton patron pour lui raconter ta dernière soirée.","Il y a une mouette dans la salle de bains.","J’ai rétréci ton pantalon préféré au lavage.","Tu as laissé ton dentier dans la voiture.","J’ai goûté ton smoothie : il y avait de l’ail dedans.","On part en vacances… chez ta belle-mère.","J’ai envoyé ton selfie à toute la famille.","Le facteur connaît maintenant ton pyjama préféré.","J’ai caché les télécommandes dans le congélateur.","Tu as mis tes chaussures à l’envers… encore.",
+"J’ai adopté une chèvre, elle dormira dans le salon.","Ton slip est accroché au lustre.","J’ai raconté notre premier rendez-vous à la voisine.","J’ai remplacé ton parfum par du désodorisant WC.","Le chat a mangé la facture d’électricité.","J’ai inscrit ton nom au concours de danse du village.","Tu as parlé à la plante pendant vingt minutes.","J’ai mis du piment dans ton café.","Tes chaussons sont partis faire leur vie.","J’ai invité ton sosie à notre anniversaire.",
+"J’ai retrouvé une frite dans ta poche depuis lundi.","Tu as envoyé un cœur à ton plombier.","J’ai lavé ton téléphone avec les draps.","Le bébé a choisi ton surnom : Croquette.","J’ai commandé douze kilos de fromage.","Tu as oublié notre anniversaire… de rencontre avec le canapé.","J’ai vu ta photo sur le calendrier des pompiers.","Ton pantalon fait un bruit de canard quand tu marches.","J’ai donné ton prénom au poisson rouge.","La voisine pense que tu es un célèbre magicien.",
+"J’ai mis tes affaires dans des sacs-poubelle… pour ranger.","Tu as chanté faux à la réunion de copropriété.","J’ai retrouvé une sardine dans ton sac.","Ton oreiller sent le camembert.","J’ai inscrit ta moustache au patrimoine local.","On a un contrôle surprise de rangement du frigo.","Tu as confondu le shampoing et la mayonnaise.","J’ai raconté ta blague au dîner : personne n’a ri.","Le facteur m’a demandé si tu étais toujours en peignoir.","J’ai mis ton portrait sur le groupe des parents d’élèves.",
+"Tu as encore perdu une chaussette dans une dimension parallèle.","J’ai remplacé le sucre par du sel… oups.","Ton réveil sonne en imitant une chèvre.","J’ai trouvé une pizza sous le lit.","Tu as fait un selfie avec le balai en croyant que c’était moi.","J’ai invité toute l’équipe de foot à bruncher.","Ton slip porte une trace suspecte de chocolat.","J’ai mis ton prénom sur le gâteau du voisin.","La douche est devenue une patinoire.","Tu as oublié que tu étais en visioconférence.",
+"J’ai vendu ton vieux grille-pain sur internet.","Ton chat a appris à ouvrir le placard à biscuits.","J’ai trouvé ton journal intime dans la boîte à outils.","Tu as mis du déodorant sur le fromage.","J’ai appelé ta mère pour demander la recette de tes bêtises.","Ton dernier texto est parti au mauvais groupe.","J’ai caché une betterave dans ton sac.","Tu as dansé avec l’aspirateur toute la nuit.","J’ai remplacé nos photos par des portraits de chèvres.","On a adopté un escargot, il s’appelle Gérard.",
+"Tu as mis ton pull à l’envers pour impressionner qui ?","J’ai découvert ton talent secret : imiter la bouilloire.","Ton gâteau ressemble à une chaussure.","J’ai mis tes lunettes dans le bac à légumes.","Tu as dit « bisous » au livreur de pizzas.","J’ai retrouvé trois bonbons dans ta chaussure.","La télécommande est dans la boîte à pain.","J’ai annoncé à tout le monde que tu collectionnais les canards.","Ton dentifrice a le goût de cornichon.","J’ai fait une chorégraphie sur ton jingle de réveil.",
+"J’ai réservé un cours de zumba pour nous deux.","Tu as oublié ton prénom pendant un karaoké.","Le voisin croit que tu élèves des pingouins.","J’ai mis une perruque à l’aspirateur.","Ton sandwich a disparu, le suspect porte des plumes.","J’ai remplacé ton fond d’écran par une photo de moi en grenouille.","Tu as applaudi le micro-ondes quand il a sonné.","J’ai trouvé un petit pois dans ta poche.","La famille vient voir notre nouvelle déco : le linge qui sèche.","Tu as appelé le chat « Monsieur le Président ».",
+"J’ai mis du papier cadeau sur la voiture.","Ton dernier gâteau a été adopté par les fourmis.","Tu as fait un discours à la machine à laver.","J’ai caché le fromage dans la chambre.","Le miroir t’a demandé de ralentir les grimaces.","J’ai envoyé ta recette de pâtes à un chef étoilé.","Tu as mis tes clés dans le panier à linge.","J’ai inscrit notre couple à un concours de grimaces.","Le grille-pain vient de faire sauter ton dernier toast.","J’ai retrouvé ton string… dans le frigo !"
+];
+const emotions=["Joyeux","Triste","Surpris","Déçu","En colère"];
+const $=id=>document.getElementById(id);
+let couples=[],round=0,couple=0,person=0,deck=[],stream=null,recorder=null,chunks=[],currentBlob=null,clips=[],scores={},voteChoices={},bestMode=false;
+const dbReq=indexedDB.open("AToiDeJouerDB",1);
+dbReq.onupgradeneeded=e=>e.target.result.createObjectStore("clips",{keyPath:"id",autoIncrement:true});
+let dbPromise=new Promise((res,rej)=>{dbReq.onsuccess=()=>res(dbReq.result);dbReq.onerror=()=>rej(dbReq.error)});
+function show(id){["setup","game","gallery","voting","results"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function initFields(){$("coupleFields").innerHTML=Array.from({length:4},(_,i)=>`<label>Nom du couple ${i+1}</label><input id="c${i}" value="Couple ${i+1}" maxlength="24">`).join("")}
+initFields();
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+$("startBtn").onclick=()=>{couples=Array.from({length:4},(_,i)=>$("c"+i).value.trim()||`Couple ${i+1}`);deck=shuffle(phrases).slice(0,10).map(p=>({p,e:emotions[Math.floor(Math.random()*5)]}));clips=[];scores=Object.fromEntries(couples.map(c=>[c,0]));round=0;couple=0;person=0;show("game");renderTurn()};
+function renderTurn(){let d=deck[round];$("roundLabel").textContent=`Manche ${round+1}/10`;$("turnLabel").textContent=couples[couple];$("phrase").textContent=d.p;$("emotion").textContent=d.e;$("instruction").textContent=`${person===0?"Partenaire 1":"Partenaire 2"} : interprète la phrase avec cette émotion.`;$("progress").textContent=`Manche ${round+1} sur 10 • Couple ${couple+1} sur 4 • Prestation ${person+1} sur 2`;$("recordBtn").disabled=false;$("stopBtn").disabled=true;$("nextBtn").disabled=true;$("playbackWrap").classList.add("hidden");$("status").textContent="Prêt ? Appuyez sur ENREGISTRER."}
+async function startCamera(){if(stream)return stream;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:true});$("preview").srcObject=stream;return stream}
+$("recordBtn").onclick=async()=>{try{await startCamera();chunks=[];currentBlob=null;let types=["video/mp4;codecs=h264,aac","video/mp4","video/webm;codecs=vp8,opus","video/webm"];let mime=types.find(t=>MediaRecorder.isTypeSupported(t));recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=async()=>{currentBlob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});let url=URL.createObjectURL(currentBlob);$("playback").src=url;$("playbackWrap").classList.remove("hidden");$("status").textContent="Prestation enregistrée !";$("nextBtn").disabled=false;let item={round:round+1,couple:couples[couple],person:person+1,phrase:deck[round].p,emotion:deck[round].e,blob:currentBlob,type:currentBlob.type,created:Date.now()};let db=await dbPromise;let tx=db.transaction("clips","readwrite");let req=tx.objectStore("clips").add(item);req.onsuccess=()=>{item.id=req.result;clips.push(item)};};recorder.start();$("recordBtn").disabled=true;$("stopBtn").disabled=false;$("status").textContent="🔴 ENREGISTREMENT EN COURS";}catch(e){$("status").textContent="Caméra indisponible : autorisez caméra et micro, puis vérifiez que la page est ouverte en HTTPS. ("+e.message+")"}};
+$("stopBtn").onclick=()=>{if(recorder&&recorder.state!=="inactive"){recorder.stop();$("stopBtn").disabled=true}};
+$("saveBtn").onclick=async()=>{if(!currentBlob)return;let ext=currentBlob.type.includes("mp4")?"mp4":"webm";let file=new File([currentBlob],`A-toi-de-jouer-m${round+1}-${couple+1}-${person+1}.${ext}`,{type:currentBlob.type});if(navigator.share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:"À TOI DE JOUER !"});return}catch(e){}}let a=document.createElement("a");a.href=URL.createObjectURL(currentBlob);a.download=file.name;a.click();URL.revokeObjectURL(a.href);};
+$("nextBtn").onclick=()=>{person++;if(person===2){person=0;couple++;}if(couple===4){couple=0;round++;}if(round===10){finishGame();return}renderTurn()};
+async function getAll(){let db=await dbPromise;return new Promise((res,rej)=>{let r=db.transaction("clips").objectStore("clips").getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function openGallery(){let all=await getAll();$("clips").innerHTML="";if(!all.length)$("clips").innerHTML="<p>Aucune vidéo enregistrée pour le moment.</p>";all.sort((a,b)=>a.round-b.round||a.couple.localeCompare(b.couple)||a.person-b.person).forEach(item=>{let u=URL.createObjectURL(item.blob);let div=document.createElement("div");div.className="card";div.innerHTML=`<b>Manche ${item.round} — ${item.couple} — Partenaire ${item.person}</b><p>${item.phrase} <span class="pill">${item.emotion}</span></p><video controls playsinline src="${u}"></video><button class="secondary export">Exporter cette vidéo</button>`;div.querySelector("button").onclick=()=>{let a=document.createElement("a");a.href=u;a.download=`manche-${item.round}-${item.couple}-${item.person}.${item.type.includes("mp4")?"mp4":"webm"}`;a.click()};$("clips").append(div)});show("gallery")}
+$("galleryBtn").onclick=openGallery;$("backGame").onclick=()=>show("game");
+async function finishGame(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}let all=await getAll();clips=all;buildVotes();show("voting")}
+function buildVotes(){let all=clips;$("voteArea").innerHTML="";for(let r=1;r<=10;r++){let group=all.filter(x=>x.round===r);let wrap=document.createElement("div");wrap.className="card";wrap.innerHTML=`<h3>Manche ${r}</h3>`;let sel=document.createElement("select");sel.innerHTML='<option value="">— Choisir la prestation la plus drôle —</option>'+group.map(x=>`<option value="${x.id}">${x.couple} — partenaire ${x.person}</option>`).join("");sel.value=voteChoices[r]||"";sel.onchange=()=>voteChoices[r]=sel.value;wrap.append(sel);$("voteArea").append(wrap)}}
+$("finishVotes").onclick=async()=>{scores=Object.fromEntries(couples.map(c=>[c,0]));let all=await getAll();for(let [r,id] of Object.entries(voteChoices)){let v=all.find(x=>String(x.id)===String(id));if(v)scores[v.couple]=(scores[v.couple]||0)+1}let sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);$("leaderboard").innerHTML=sorted.map(([c,s],i)=>`<div class="listitem"><b>${["🥇","🥈","🥉","🎉"][i]} ${c}</b><strong>${s} point${s>1?"s":""}</strong></div>`).join("");show("results")};
+$("bestOf").onclick=async()=>{let all=await getAll();let chosen=all.filter(x=>String(voteChoices[x.round])===String(x.id));$("clips").innerHTML="<h2>🌟 LE BEST OF</h2>";if(!chosen.length)$("clips").innerHTML+="<p>Aucun vote enregistré. Faites les votes pour composer le best of.</p>";chosen.forEach(x=>{let u=URL.createObjectURL(x.blob);let d=document.createElement("div");d.className="card";d.innerHTML=`<b>Manche ${x.round} — ${x.couple}</b><p>${x.phrase} (${x.emotion})</p><video controls playsinline src="${u}"></video>`;$("clips").append(d)});$("clips").append($("backGame"));$("backGame").onclick=()=>show("results");show("gallery")};
+$("restart").onclick=()=>{if(confirm("Démarrer une nouvelle partie ? Les vidéos déjà enregistrées seront conservées.")){voteChoices={};show("setup")}};
+</script></body></html>
